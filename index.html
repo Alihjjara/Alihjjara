@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#1565C0">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>علّمني - جامعة حلب</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body { font-family: 'Cairo', sans-serif; background: #F5F7FA; color: #1A1A2E; overflow-x: hidden; max-width: 430px; margin: 0 auto; min-height: 100vh; position: relative; }
+    .screen { display: none; min-height: 100vh; padding-bottom: 80px; }
+    .screen.active { display: block; animation: fadeIn 0.3s; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    #splash { background: linear-gradient(135deg, #0D47A1, #1565C0, #42A5F5); display: flex; align-items: center; justify-content: center; flex-direction: column; padding-bottom: 0; }
+    #splash.active { display: flex; }
+    .splash-icon { width: 120px; height: 120px; background: rgba(255,255,255,0.2); border-radius: 32px; display: flex; align-items: center; justify-content: center; animation: pulse 2s infinite; }
+    .splash-icon .material-icons-round { font-size: 64px; color: white; }
+    .splash-title { color: white; font-size: 42px; font-weight: 700; margin-top: 24px; letter-spacing: 2px; }
+    .splash-sub { color: rgba(255,255,255,0.9); font-size: 16px; margin-top: 8px; }
+    @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+    .header { background: linear-gradient(135deg, #0D47A1, #1565C0, #42A5F5); padding: 20px 24px 28px; border-radius: 0 0 32px 32px; color: white; }
+    .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .header h1 { font-size: 26px; }
+    .header p { opacity: 0.9; font-size: 14px; margin-top: 4px; }
+    .search-box { background: white; border-radius: 16px; padding: 12px 18px; margin-top: 16px; display: flex; align-items: center; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+    .search-box input { border: none; outline: none; flex: 1; font-family: 'Cairo'; font-size: 14px; margin-right: 12px; background: transparent; }
+    .section-title { font-size: 20px; font-weight: 700; padding: 24px 24px 16px; }
+    .faculty-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 0 16px; }
+    .faculty-card { background: white; border-radius: 20px; padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); cursor: pointer; transition: transform 0.2s; }
+    .faculty-card:active { transform: scale(0.95); }
+    .faculty-icon { width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; margin-bottom: 12px; }
+    .faculty-icon .material-icons-round { font-size: 26px; color: white; }
+    .faculty-name { font-size: 13px; font-weight: 600; line-height: 1.4; }
+    .faculty-count { font-size: 11px; color: #6B7280; margin-top: 4px; }
+    .promo-box { background: linear-gradient(135deg, #FF8F00, #FFB74D); border-radius: 20px; padding: 20px; margin: 16px; color: white; }
+    .promo-box h3 { font-size: 16px; margin-bottom: 6px; }
+    .promo-box p { font-size: 12px; opacity: 0.9; line-height: 1.5; }
+    .list-item { background: white; border-radius: 16px; padding: 16px 20px; margin: 0 24px 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); display: flex; align-items: center; cursor: pointer; transition: transform 0.2s; }
+    .list-item:active { transform: scale(0.98); }
+    .list-icon { width: 48px; height: 48px; border-radius: 12px; background: rgba(21, 101, 192, 0.1); display: flex; align-items: center; justify-content: center; margin-left: 16px; flex-shrink: 0; }
+    .list-icon .material-icons-round { color: #1565C0; }
+    .list-content { flex: 1; min-width: 0; }
+    .list-title { font-size: 14px; font-weight: 600; }
+    .list-sub { font-size: 11px; color: #6B7280; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: white; display: flex; justify-content: space-around; padding: 10px 8px 20px; box-shadow: 0 -4px 20px rgba(0,0,0,0.08); z-index: 100; max-width: 430px; margin: 0 auto; }
+    .nav-item { display: flex; flex-direction: column; align-items: center; padding: 8px 16px; border-radius: 12px; cursor: pointer; }
+    .nav-item.active { background: rgba(21, 101, 192, 0.1); }
+    .nav-item .material-icons-round { font-size: 24px; color: #9CA3AF; }
+    .nav-item.active .material-icons-round { color: #1565C0; }
+    .nav-label { font-size: 10px; color: #9CA3AF; margin-top: 4px; }
+    .nav-item.active .nav-label { color: #1565C0; font-weight: 600; }
+    .app-bar { background: white; padding: 16px 20px; display: flex; align-items: center; box-shadow: 0 2px 8px rgba(0,0,0,0.05); position: sticky; top: 0; z-index: 50; }
+    .app-bar h2 { flex: 1; font-size: 16px; text-align: center; margin: 0 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .back-btn { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; cursor: pointer; background: #F5F7FA; flex-shrink: 0; }
+    .lecture-content { padding: 20px 24px; }
+    .lecture-content h1 { font-size: 20px; color: #1565C0; margin: 20px 0 12px; }
+    .lecture-content h2 { font-size: 16px; margin: 16px 0 8px; }
+    .lecture-content p { font-size: 15px; line-height: 1.8; margin-bottom: 12px; }
+    .math-block { background: #F0F4F8; border: 1px solid rgba(21, 101, 192, 0.15); border-radius: 12px; padding: 14px; margin: 12px 0; text-align: center; font-family: 'Courier New', monospace; font-size: 15px; color: #0D47A1; direction: ltr; overflow-x: auto; }
+    .key-points { background: rgba(255, 143, 0, 0.08); border: 1px solid rgba(255, 143, 0, 0.2); border-radius: 14px; padding: 16px; margin-bottom: 20px; }
+    .key-points h3 { color: #FF8F00; font-size: 14px; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+    .key-points li { font-size: 13px; margin-bottom: 6px; margin-right: 16px; line-height: 1.6; }
+    .info-box { background: rgba(59, 130, 246, 0.08); border: 1px solid rgba(59, 130, 246, 0.2); border-radius: 14px; padding: 16px; margin-bottom: 20px; }
+    .info-box h3 { color: #3B82F6; font-size: 14px; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+    .info-box p { font-size: 13px; color: #6B7280; line-height: 1.6; }
+    .toolbar { position: fixed; bottom: 0; left: 0; right: 0; background: white; display: flex; justify-content: space-around; padding: 10px 12px 24px; box-shadow: 0 -4px 20px rgba(0,0,0,0.08); max-width: 430px; margin: 0 auto; z-index: 100; }
+    .tool-btn { display: flex; flex-direction: column; align-items: center; padding: 8px 10px; border-radius: 12px; cursor: pointer; transition: all 0.2s; }
+    .tool-btn .material-icons-round { font-size: 22px; color: #6B7280; }
+    .tool-btn span:last-child { font-size: 10px; color: #6B7280; margin-top: 2px; }
+    .tool-btn.active { background: rgba(21, 101, 192, 0.1); }
+    .tool-btn.active .material-icons-round { color: #1565C0; }
+    .tool-btn.active span:last-child { color: #1565C0; font-weight: 600; }
+    .btn { background: #1565C0; color: white; border: none; padding: 14px 24px; border-radius: 14px; font-family: 'Cairo'; font-size: 16px; font-weight: 600; cursor: pointer; width: 100%; transition: transform 0.2s; }
+    .btn:active { transform: scale(0.98); }
+    .year-card { background: white; border-radius: 16px; padding: 16px 20px; margin: 0 24px 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); display: flex; align-items: center; cursor: pointer; }
+    .year-num { width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; color: white; font-size: 22px; font-weight: 700; margin-left: 16px; flex-shrink: 0; }
+    .modal { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 200; align-items: flex-end; justify-content: center; }
+    .modal.active { display: flex; }
+    .modal-content { background: white; border-radius: 24px 24px 0 0; padding: 24px; width: 100%; max-width: 430px; max-height: 85vh; overflow-y: auto; animation: slideUp 0.3s; }
+    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    .modal-header { display: flex; align-items: center; margin-bottom: 16px; }
+    .modal-header h3 { flex: 1; font-size: 18px; }
+    .chat-msg { margin-bottom: 12px; display: flex; }
+    .chat-msg.user { justify-content: flex-start; }
+    .chat-msg.ai { justify-content: flex-end; }
+    .chat-bubble { max-width: 80%; padding: 12px 16px; border-radius: 16px; font-size: 14px; line-height: 1.6; }
+    .chat-msg.user .chat-bubble { background: #1565C0; color: white; border-bottom-right-radius: 4px; }
+    .chat-msg.ai .chat-bubble { background: #F0F4F8; border-bottom-left-radius: 4px; }
+    .calc-display { background: #0F172A; border-radius: 16px; padding: 20px; margin-bottom: 16px; text-align: left; direction: ltr; }
+    .calc-display .expr { color: rgba(255,255,255,0.5); font-size: 16px; min-height: 20px; }
+    .calc-display .result { color: white; font-size: 32px; font-weight: 300; }
+    .calc-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+    .calc-btn { padding: 14px 8px; border-radius: 12px; border: none; font-family: 'Cairo'; font-size: 18px; cursor: pointer; background: #F0F4F8; }
+    .calc-btn.op { background: rgba(255, 143, 0, 0.1); color: #FF8F00; font-weight: 600; }
+    .calc-btn.sci { background: rgba(21, 101, 192, 0.1); color: #1565C0; font-size: 13px; font-weight: 600; }
+    .calc-btn.eq { background: linear-gradient(135deg, #1565C0, #42A5F5); color: white; font-weight: 700; }
+    .calc-btn.clear { background: rgba(239, 68, 68, 0.1); color: #EF4444; font-weight: 600; }
+    .faculty-hero { padding: 24px; }
+    .faculty-hero-card { border-radius: 20px; padding: 24px; color: white; }
+    .chip { display: inline-flex; align-items: center; gap: 4px; background: rgba(255,255,255,0.2); padding: 6px 12px; border-radius: 20px; font-size: 12px; margin-left: 8px; margin-top: 8px; }
+    canvas { border: 2px dashed #E5E7EB; border-radius: 12px; touch-action: none; width: 100%; background: white; }
+    .empty-state { text-align: center; padding: 48px 32px; }
+    .empty-state .material-icons-round { font-size: 64px; color: #E5E7EB; }
+    .empty-state h3 { margin: 16px 0 8px; font-size: 18px; }
+    .empty-state p { color: #6B7280; font-size: 13px; line-height: 1.6; }
+  </style>
+</head>
+<body>
+  <!-- Splash Screen -->
+  <div id="splash" class="screen active">
+    <div class="splash-icon"><span class="material-icons-round">menu_book</span></div>
+    <div class="splash-title">علّمني</div>
+    <div class="splash-sub">تعلّم بذكاء 🚀</div>
+  </div>
+
+  <!-- Home Screen -->
+  <div id="home" class="screen">
+    <div class="header">
+      <div class="header-top">
+        <div>
+          <p>مرحباً بك 👋</p>
+          <h1>علّمني</h1>
+        </div>
+        <div style="background: rgba(255,255,255,0.2); border-radius: 12px; padding: 8px; cursor: pointer;">
+          <span class="material-icons-round">notifications</span>
+        </div>
+      </div>
+      <div class="search-box">
+        <span class="material-icons-round" style="color: #9CA3AF;">search</span>
+        <input type="text" placeholder="ابحث عن مادة أو محاضرة..." readonly>
+      </div>
+    </div>
+    
+    <div class="promo-box">
+      <h3>✨ تعليم ذكي لطلاب جامعة حلب</h3>
+      <p>موادك الجامعية محوّلة بذكاء اصطناعي إلى محاضرات تفاعلية مع مساعد شخصي وقراءة صوتية</p>
+    </div>
+    
+    <div class="section-title">🏛️ الكليات</div>
+    <div class="faculty-grid" id="facultyGrid"></div>
+    <div style="height: 100px;"></div>
+  </div>
+
+  <!-- Faculty Screen -->
+  <div id="facultyScreen" class="screen">
+    <div class="app-bar">
+      <div class="back-btn" onclick="goBack()"><span class="material-icons-round">arrow_back</span></div>
+      <h2 id="facultyTitle">الكلية</h2>
+      <div style="width: 40px;"></div>
+    </div>
+    <div class="faculty-hero" id="facultyHero"></div>
+    <div class="section-title">الأقسام</div>
+    <div id="departmentsList"></div>
+    <div style="height: 100px;"></div>
+  </div>
+
+  <!-- Department Screen -->
+  <div id="deptScreen" class="screen">
+    <div class="app-bar">
+      <div class="back-btn" onclick="goBack()"><span class="material-icons-round">arrow_back</span></div>
+      <h2 id="deptTitle">القسم</h2>
+      <div style="width: 40px;"></div>
+    </div>
+    <div class="section-title">📅 السنوات الدراسية</div>
+    <div id="yearsList"></div>
+    <div style="height: 100px;"></div>
+  </div>
+
+  <!-- Subjects Screen -->
+  <div id="subjectsScreen" class="screen">
+    <div class="app-bar">
+      <div class="back-btn" onclick="goBack()"><span class="material-icons-round">arrow_back</span></div>
+      <h2 id="yearTitle">السنة</h2>
+      <div style="width: 40px;"></div>
+    </div>
+    <div style="padding: 24px;">
+      <div class="promo-box" style="background: linear-gradient(135deg, #1565C0, #42A5F5);">
+        <h3>📦 باقة السنة الكاملة</h3>
+        <p>احصل على كل مواد السنة بخصم خاص</p>
+      </div>
+      <div class="section-title" style="padding: 16px 0;">📚 المواد الدراسية</div>
+      <div class="empty-state">
+        <span class="material-icons-round">library_books</span>
+        <h3>قريباً!</h3>
+        <p>سيتم إضافة المواد من قبل إدارة التطبيق. جرّب المحاضرة التجريبية الآن!</p>
+      </div>
+      <button class="btn" onclick="showScreen('lectureScreen')" style="margin-top: 16px;">
+        🎯 تجربة محاضرة تجريبية
+      </button>
+    </div>
+    <div style="height: 100px;"></div>
+  </div>
+
+  <!-- Lecture Screen -->
+  <div id="lectureScreen" class="screen">
+    <div class="app-bar">
+      <div class="back-btn" onclick="goBack()"><span class="material-icons-round">arrow_back</span></div>
+      <h2>المحاضرة: التحليل الرياضي</h2>
+      <div class="back-btn" onclick="alert('تم الحفظ!')"><span class="material-icons-round" id="bookmarkIcon">bookmark_border</span></div>
+    </div>
+    <div class="lecture-content">
+      <div class="info-box">
+        <h3><span class="material-icons-round" style="font-size: 16px;">info</span> ملخص</h3>
+        <p>تتناول هذه المحاضرة مقدمة في التحليل الرياضي تشمل النهايات والاشتقاق والتكامل مع أمثلة تطبيقية.</p>
+      </div>
+      
+      <div class="key-points">
+        <h3><span class="material-icons-round" style="font-size: 16px;">star</span> النقاط المهمة</h3>
+        <ul>
+          <li>تعريف النهاية والتعريف الرسمي (ε-δ)</li>
+          <li>قواعد الاشتقاق: القوة، المجموع، الضرب، السلسلة</li>
+          <li>التكامل كعملية عكسية للاشتقاق</li>
+          <li>صيغ التكامل الأساسية</li>
+        </ul>
+      </div>
+
+      <h1>1. النهايات (Limits)</h1>
+      <p>النهاية هي مفهوم أساسي في التحليل الرياضي. تُعرّف نهاية الدالة f(x) عندما تقترب x من القيمة a بأنها القيمة L التي تقترب منها f(x).</p>
+      
+      <h2>التعريف الرسمي:</h2>
+      <p>نقول أن نهاية f(x) عندما x → a تساوي L إذا كان لكل ε > 0 يوجد δ > 0 بحيث:</p>
+      <div class="math-block">|f(x) - L| &lt; ε &nbsp; عندما &nbsp; 0 &lt; |x - a| &lt; δ</div>
+
+      <h2>مثال 1:</h2>
+      <p>احسب النهاية:</p>
+      <div class="math-block">lim(x→2) (x² - 4)/(x - 2)</div>
+      <p><strong>الحل:</strong></p>
+      <div class="math-block">(x² - 4)/(x - 2) = (x+2)(x-2)/(x-2) = x + 2</div>
+      <div class="math-block">∴ lim(x→2) = 2 + 2 = <strong>4</strong></div>
+
+      <h1>2. الاشتقاق (Differentiation)</h1>
+      <p>الاشتقاق هو عملية حساب معدل تغير الدالة بالنسبة للمتغير المستقل.</p>
+      
+      <h2>قواعد الاشتقاق:</h2>
+      <p><strong>1. قاعدة القوة:</strong> f(x) = xⁿ → f'(x) = nxⁿ⁻¹</p>
+      <p><strong>2. قاعدة المجموع:</strong> (f + g)' = f' + g'</p>
+      <p><strong>3. قاعدة الضرب:</strong> (f·g)' = f'·g + f·g'</p>
+      <p><strong>4. قاعدة السلسلة:</strong> y = f(g(x)) → y' = f'(g(x))·g'(x)</p>
+
+      <h2>مثال 2:</h2>
+      <p>أوجد مشتقة: f(x) = 3x⁴ + 2x² - 5x + 7</p>
+      <div class="math-block">f'(x) = 12x³ + 4x - 5</div>
+
+      <h2>مثال 3 (قاعدة السلسلة):</h2>
+      <p>أوجد مشتقة: f(x) = sin(x²)</p>
+      <div class="math-block">f'(x) = cos(x²) · 2x = 2x·cos(x²)</div>
+
+      <h1>3. التكامل (Integration)</h1>
+      <p>التكامل هو العملية العكسية للاشتقاق.</p>
+      <div class="math-block">∫f(x)dx = F(x) + C</div>
+      
+      <h2>صيغ التكامل الأساسية:</h2>
+      <div class="math-block">∫xⁿ dx = xⁿ⁺¹/(n+1) + C</div>
+      <div class="math-block">∫sin(x) dx = -cos(x) + C</div>
+      <div class="math-block">∫cos(x) dx = sin(x) + C</div>
+      <div class="math-block">∫eˣ dx = eˣ + C</div>
+    </div>
+    <div style="height: 100px;"></div>
+    
+    <div class="toolbar">
+      <div class="tool-btn" id="audioBtn" onclick="toggleAudio()">
+        <span class="material-icons-round">volume_up</span>
+        <span>صوت</span>
+      </div>
+      <div class="tool-btn" onclick="openModal('aiModal')">
+        <span class="material-icons-round">smart_toy</span>
+        <span>مساعد AI</span>
+      </div>
+      <div class="tool-btn" onclick="openModal('drawModal')">
+        <span class="material-icons-round">edit</span>
+        <span>قلم</span>
+      </div>
+      <div class="tool-btn" onclick="openModal('calcModal')">
+        <span class="material-icons-round">calculate</span>
+        <span>حاسبة</span>
+      </div>
+      <div class="tool-btn" onclick="alert('📝 ملخص المحاضرة:\n\n• النهايات والتعريف الرسمي\n• 4 قواعد للاشتقاق\n• التكامل العكسي\n• صيغ التكامل الأساسية')">
+        <span class="material-icons-round">summarize</span>
+        <span>ملخص</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI Chat Modal -->
+  <div id="aiModal" class="modal" onclick="if(event.target===this)closeModal('aiModal')">
+    <div class="modal-content">
+      <div class="modal-header">
+        <span class="material-icons-round" style="color: #1565C0; margin-left: 8px;">smart_toy</span>
+        <h3>مساعد علّمني 🤖</h3>
+        <div class="back-btn" onclick="closeModal('aiModal')"><span class="material-icons-round">close</span></div>
+      </div>
+      <div id="chatMessages" style="max-height: 300px; overflow-y: auto; margin-bottom: 16px;">
+        <div class="chat-msg ai"><div class="chat-bubble">مرحباً! أنا مساعدك الذكي 🤓<br>اسألني عن أي جزء من المحاضرة!</div></div>
+      </div>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px;">
+        <span onclick="quickChat('اشرح لي')" style="background: #F0F4F8; padding: 6px 12px; border-radius: 20px; font-size: 12px; cursor: pointer;">💡 اشرح لي</span>
+        <span onclick="quickChat('أعطني مثال')" style="background: #F0F4F8; padding: 6px 12px; border-radius: 20px; font-size: 12px; cursor: pointer;">📝 أعطني مثال</span>
+        <span onclick="quickChat('اختبرني')" style="background: #F0F4F8; padding: 6px 12px; border-radius: 20px; font-size: 12px; cursor: pointer;">🎯 اختبرني</span>
+      </div>
+      <div style="display: flex; gap: 8px;">
+        <input id="chatInput" type="text" placeholder="اكتب سؤالك..." style="flex: 1; padding: 12px 16px; border-radius: 14px; border: none; background: #F0F4F8; font-family: 'Cairo'; font-size: 14px;" onkeypress="if(event.key==='Enter')sendChat()">
+        <button onclick="sendChat()" style="background: #1565C0; color: white; border: none; border-radius: 14px; padding: 12px 16px; cursor: pointer;"><span class="material-icons-round">send</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Calculator Modal -->
+  <div id="calcModal" class="modal" onclick="if(event.target===this)closeModal('calcModal')">
+    <div class="modal-content">
+      <div class="modal-header">
+        <span class="material-icons-round" style="color: #1565C0; margin-left: 8px;">calculate</span>
+        <h3>🧮 حاسبة علمية</h3>
+        <div class="back-btn" onclick="closeModal('calcModal')"><span class="material-icons-round">close</span></div>
+      </div>
+      <div class="calc-display">
+        <div class="expr" id="calcExpr"></div>
+        <div class="result" id="calcResult">0</div>
+      </div>
+      <div class="calc-grid" style="margin-bottom: 6px;">
+        <button class="calc-btn sci" onclick="calcInput('Math.sin(')">sin</button>
+        <button class="calc-btn sci" onclick="calcInput('Math.cos(')">cos</button>
+        <button class="calc-btn sci" onclick="calcInput('Math.tan(')">tan</button>
+        <button class="calc-btn sci" onclick="calcInput('Math.log10(')">log</button>
+        <button class="calc-btn sci" onclick="calcInput('Math.sqrt(')">√</button>
+      </div>
+      <div class="calc-grid" style="margin-bottom: 6px;">
+        <button class="calc-btn sci" onclick="calcInput('Math.PI')">π</button>
+        <button class="calc-btn sci" onclick="calcInput('**2')">x²</button>
+        <button class="calc-btn sci" onclick="calcInput('(')">(</button>
+        <button class="calc-btn sci" onclick="calcInput(')')">)</button>
+        <button class="calc-btn clear" onclick="calcClear()">C</button>
+      </div>
+      <div class="calc-grid" style="margin-bottom: 6px;">
+        <button class="calc-btn" onclick="calcInput('7')">7</button>
+        <button class="calc-btn" onclick="calcInput('8')">8</button>
+        <button class="calc-btn" onclick="calcInput('9')">9</button>
+        <button class="calc-btn op" onclick="calcInput('/')">÷</button>
+        <button class="calc-btn op" onclick="calcBackspace()">⌫</button>
+      </div>
+      <div class="calc-grid" style="margin-bottom: 6px;">
+        <button class="calc-btn" onclick="calcInput('4')">4</button>
+        <button class="calc-btn" onclick="calcInput('5')">5</button>
+        <button class="calc-btn" onclick="calcInput('6')">6</button>
+        <button class="calc-btn op" onclick="calcInput('*')">×</button>
+        <button class="calc-btn op" onclick="calcInput('-')">-</button>
+      </div>
+      <div class="calc-grid" style="margin-bottom: 6px;">
+        <button class="calc-btn" onclick="calcInput('1')">1</button>
+        <button class="calc-btn" onclick="calcInput('2')">2</button>
+        <button class="calc-btn" onclick="calcInput('3')">3</button>
+        <button class="calc-btn op" onclick="calcInput('+')">+</button>
+        <button class="calc-btn eq" onclick="calcEqual()" style="grid-row: span 2;">=</button>
+      </div>
+      <div class="calc-grid">
+        <button class="calc-btn" onclick="calcInput('0')" style="grid-column: span 2;">0</button>
+        <button class="calc-btn" onclick="calcInput('.')">.</button>
+        <button class="calc-btn op" onclick="calcInput('%')">%</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Drawing Modal -->
+  <div id="drawModal" class="modal" onclick="if(event.target===this)closeModal('drawModal')">
+    <div class="modal-content">
+      <div class="modal-header">
+        <span class="material-icons-round" style="color: #1565C0; margin-left: 8px;">edit</span>
+        <h3>✏️ ارسم سؤالك</h3>
+        <div class="back-btn" onclick="closeModal('drawModal')"><span class="material-icons-round">close</span></div>
+      </div>
+      <canvas id="drawCanvas" width="380" height="280"></canvas>
+      <div style="display: flex; gap: 8px; margin-top: 12px;">
+        <button class="btn" onclick="clearCanvas()" style="background: #EF4444; flex: 1;">🗑️ مسح</button>
+        <button class="btn" onclick="sendDrawing()" style="flex: 1;">📤 إرسال للـ AI</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <div class="bottom-nav" id="bottomNav" style="display: none;">
+    <div class="nav-item active" onclick="showScreen('home')"><span class="material-icons-round">home</span><span class="nav-label">الرئيسية</span></div>
+    <div class="nav-item" onclick="alert('🔍 البحث - قريباً')"><span class="material-icons-round">search</span><span class="nav-label">البحث</span></div>
+    <div class="nav-item" onclick="alert('💬 الدردشة - قريباً')"><span class="material-icons-round">chat_bubble</span><span class="nav-label">الدردشة</span></div>
+    <div class="nav-item" onclick="alert('👤 حسابي - قريباً')"><span class="material-icons-round">person</span><span class="nav-label">حسابي</span></div>
+  </div>
+
+  <script>
+    // === DATA ===
+    const faculties = [
+      { id: 'inf', name: 'كلية الهندسة المعلوماتية', icon: 'computer', color: '#667eea', depts: 4, desc: 'تأسست عام 2000م' },
+      { id: 'civ', name: 'كلية الهندسة المدنية', icon: 'apartment', color: '#f093fb', depts: 8, desc: 'إعداد مهندسين بكفاءات عالية' },
+      { id: 'ele', name: 'كلية الهندسة الكهربائية والإلكترونية', icon: 'electrical_services', color: '#4facfe', depts: 8, desc: 'تأسست عام 1983' },
+      { id: 'mec', name: 'كلية الهندسة الميكانيكية', icon: 'precision_manufacturing', color: '#43e97b', depts: 9, desc: 'أُحدثت عام 1983' }
+    ];
+    const departments = {
+      inf: [
+        { name: 'قسم النظم والشبكات الحاسوبية', desc: 'شبكات وأمن سيبراني' },
+        { name: 'قسم هندسة البرمجيات ونظم المعلومات', desc: 'تطوير برمجيات' },
+        { name: 'قسم الذكاء الصنعي واللغات الطبيعية', desc: 'AI ومعالجة لغات' },
+        { name: 'قسم العلوم الأساسية', desc: 'علوم مشتركة' }
+      ],
+      civ: [
+        { name: 'قسم الهندسة الإنشائية', desc: 'تصميم المنشآت' },
+        { name: 'قسم الهندسة الجيوتكنيكية', desc: 'ميكانيك التربة' },
+        { name: 'قسم الهندسة المائية', desc: 'هيدرولوجيا وري' },
+        { name: 'قسم الهندسة الطبوغرافية', desc: 'مساحة و GIS' },
+        { name: 'قسم هندسة النقل والمواصلات', desc: 'طرق وجسور' },
+        { name: 'قسم الهندسة البيئية', desc: 'معالجة مياه' },
+        { name: 'قسم الإدارة الهندسية والإنشاء', desc: 'إدارة مشاريع' },
+        { name: 'قسم العلوم الأساسية', desc: 'علوم مشتركة' }
+      ],
+      ele: [
+        { name: 'قسم الهندسة الإلكترونية', desc: 'دارات إلكترونية' },
+        { name: 'قسم هندسة الاتصالات', desc: 'اتصالات' },
+        { name: 'قسم هندسة الحواسيب', desc: 'أنظمة حاسوب' },
+        { name: 'قسم هندسة التحكم والأتمتة', desc: 'تحكم آلي' },
+        { name: 'قسم هندسة الميكاترونيكس', desc: 'أنظمة مدمجة' },
+        { name: 'قسم هندسة نظم القدرة الكهربائية', desc: 'طاقة' },
+        { name: 'قسم هندسة القيادة الكهربائية', desc: 'آلات' },
+        { name: 'قسم العلوم الأساسية', desc: 'علوم مشتركة' }
+      ],
+      mec: [
+        { name: 'قسم هندسة الطاقة الميكانيكية', desc: 'ديناميكا حرارية' },
+        { name: 'قسم هندسة التصميم والإنتاج', desc: 'تصنيع' },
+        { name: 'قسم ميكانيك الغزل والنسيج', desc: 'آلات نسيج' },
+        { name: 'قسم الهندسة الصناعية', desc: 'تحسين عمليات' },
+        { name: 'قسم علم المواد الهندسية', desc: 'خصائص المواد' },
+        { name: 'قسم هندسة الطيران', desc: 'طائرات' },
+        { name: 'قسم الهندسة النووية', desc: 'طاقة نووية' },
+        { name: 'قسم هندسة الآلات الزراعية', desc: 'معدات زراعية' },
+        { name: 'قسم العلوم الأساسية', desc: 'علوم مشتركة' }
+      ]
+    };
+    const yearColors = ['#667eea', '#f093fb', '#4facfe', '#43e97b', '#fa709a'];
+    let history = [];
+
+    // === NAVIGATION ===
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      document.getElementById('bottomNav').style.display = (id === 'splash') ? 'none' : 'flex';
+      // Update nav
+      document.querySelectorAll('.nav-item').forEach((n, i) => {
+        n.classList.toggle('active', (id === 'home' && i === 0));
+      });
+      window.scrollTo(0, 0);
+    }
+    function goBack() {
+      history.pop();
+      showScreen(history[history.length - 1] || 'home');
+    }
+    function pushScreen(id) {
+      history.push(id);
+      showScreen(id);
+    }
+
+    // === INIT ===
+    function init() {
+      const grid = document.getElementById('facultyGrid');
+      faculties.forEach(f => {
+        grid.innerHTML += `<div class="faculty-card" onclick="openFaculty('${f.id}')">
+          <div class="faculty-icon" style="background: ${f.color}"><span class="material-icons-round">${f.icon}</span></div>
+          <div class="faculty-name">${f.name}</div>
+          <div class="faculty-count">${f.depts} أقسام</div></div>`;
+      });
+    }
+
+    function openFaculty(id) {
+      const f = faculties.find(x => x.id === id);
+      document.getElementById('facultyTitle').textContent = f.name;
+      document.getElementById('facultyHero').innerHTML = `
+        <div class="faculty-hero-card" style="background: linear-gradient(135deg, ${f.color}, ${f.color}cc);">
+          <div style="width: 52px; height: 52px; background: rgba(255,255,255,0.2); border-radius: 14px; display: flex; align-items: center; justify-content: center; margin-bottom: 16px;">
+            <span class="material-icons-round" style="font-size: 28px;">school</span></div>
+          <div style="font-size: 20px; font-weight: 700; margin-bottom: 4px;">${f.name}</div>
+          <div style="opacity: 0.9; font-size: 13px; margin-bottom: 12px;">${f.desc}</div>
+          <div><span class="chip">📂 ${f.depts} أقسام</span><span class="chip">📅 5 سنوات</span></div>
+        </div>`;
+      const list = document.getElementById('departmentsList');
+      list.innerHTML = '';
+      departments[id].forEach(d => {
+        list.innerHTML += `<div class="list-item" onclick="openDept('${d.name}')">
+          <div class="list-icon"><span class="material-icons-round">account_tree</span></div>
+          <div class="list-content"><div class="list-title">${d.name}</div><div class="list-sub">${d.desc}</div></div>
+          <span class="material-icons-round" style="color: #9CA3AF; font-size: 16px;">arrow_forward_ios</span></div>`;
+      });
+      pushScreen('facultyScreen');
+    }
+
+    function openDept(name) {
+      document.getElementById('deptTitle').textContent = name;
+      const list = document.getElementById('yearsList');
+      list.innerHTML = '';
+      for (let i = 1; i <= 5; i++) {
+        list.innerHTML += `<div class="year-card" onclick="openYear(${i})">
+          <div class="year-num" style="background: linear-gradient(135deg, ${yearColors[i-1]}, ${yearColors[i%5]})">${i}</div>
+          <div class="list-content"><div class="list-title">السنة ${i}</div><div class="list-sub">عرض المواد الدراسية</div></div>
+          <span class="material-icons-round" style="color: #9CA3AF; font-size: 16px;">arrow_forward_ios</span></div>`;
+      }
+      pushScreen('deptScreen');
+    }
+
+    function openYear(n) {
+      document.getElementById('yearTitle').textContent = 'السنة ' + n;
+      pushScreen('subjectsScreen');
+    }
+
+    // === AI CHAT ===
+    function sendChat() {
+      const input = document.getElementById('chatInput');
+      const msg = input.value.trim();
+      if (!msg) return;
+      addChatMsg(msg, 'user');
+      input.value = '';
+      setTimeout(() => {
+        const responses = [
+          'سؤال ممتاز! 🌟 بناءً على المحاضرة، هذا المفهوم يعتمد على القواعد الأساسية التي درسناها في بداية المحاضرة.\n\nمثلاً: f\'(x) = nxⁿ⁻¹ هي قاعدة القوة وتُستخدم كثيراً في الاشتقاق.',
+          'دعني أشرح بالتفصيل 📝\n\nهذا الموضوع مرتبط بقاعدة السلسلة في الاشتقاق.\n\nإذا كانت y = f(g(x))\nفإن y\' = f\'(g(x)) · g\'(x)',
+          'فكرة جيدة! 💡 المثال الموجود في المحاضرة يوضح هذا.\n\nمثال: f(x) = sin(x²)\nf\'(x) = cos(x²) · 2x',
+          'هذا سؤال مهم للدورات! 🎯\n\nركّز على:\n1. قواعد الاشتقاق الأربعة\n2. صيغ التكامل الأساسية\n3. النهايات والتعريف الرسمي'
+        ];
+        addChatMsg(responses[Math.floor(Math.random() * responses.length)], 'ai');
+      }, 800);
+    }
+    function quickChat(text) {
+      document.getElementById('chatInput').value = text;
+      sendChat();
+    }
+    function addChatMsg(text, type) {
+      const c = document.getElementById('chatMessages');
+      const div = document.createElement('div');
+      div.className = 'chat-msg ' + type;
+      div.innerHTML = `<div class="chat-bubble">${text.replace(/\n/g, '<br>')}</div>`;
+      c.appendChild(div);
+      c.scrollTop = c.scrollHeight;
+    }
+
+    // === CALCULATOR ===
+    let calcExpr = '';
+    function calcInput(v) {
+      calcExpr += v;
+      document.getElementById('calcExpr').textContent = calcExpr.replace(/Math\./g, '').replace(/\*\*/g, '^').replace(/\*/g, '×');
+      try {
+        const r = eval(calcExpr);
+        if (!isNaN(r)) document.getElementById('calcResult').textContent = Number.isInteger(r) ? r : r.toFixed(6).replace(/0+$/, '').replace(/\.$/, '');
+      } catch {}
+    }
+    function calcClear() { calcExpr = ''; document.getElementById('calcResult').textContent = '0'; document.getElementById('calcExpr').textContent = ''; }
+    function calcBackspace() { calcExpr = calcExpr.slice(0, -1); document.getElementById('calcExpr').textContent = calcExpr || ''; if (!calcExpr) document.getElementById('calcResult').textContent = '0'; }
+    function calcEqual() {
+      try { const r = eval(calcExpr); document.getElementById('calcResult').textContent = Number.isInteger(r) ? r : parseFloat(r.toFixed(8)); calcExpr = String(r); document.getElementById('calcExpr').textContent = ''; }
+      catch { document.getElementById('calcResult').textContent = 'خطأ'; calcExpr = ''; }
+    }
+
+    // === DRAWING ===
+    let isDrawing = false, canvas, ctx;
+    function initCanvas() {
+      canvas = document.getElementById('drawCanvas');
+      ctx = canvas.getContext('2d');
+      ctx.strokeStyle = '#1A1A2E'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+      const getPos = (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const t = e.touches ? e.touches[0] : e;
+        return { x: (t.clientX - rect.left) * (canvas.width / rect.width), y: (t.clientY - rect.top) * (canvas.height / rect.height) };
+      };
+      const start = (e) => { isDrawing = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); e.preventDefault(); };
+      const move = (e) => { if (!isDrawing) return; const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); e.preventDefault(); };
+      const end = () => isDrawing = false;
+      canvas.addEventListener('touchstart', start); canvas.addEventListener('touchmove', move); canvas.addEventListener('touchend', end);
+      canvas.addEventListener('mousedown', start); canvas.addEventListener('mousemove', move); canvas.addEventListener('mouseup', end);
+    }
+    function clearCanvas() { ctx.clearRect(0, 0, canvas.width, canvas.height); }
+    function sendDrawing() {
+      closeModal('drawModal');
+      openModal('aiModal');
+      setTimeout(() => addChatMsg('أرى رسمك! ✏️ دعني أشرح لك هذا المفهوم بالتفصيل...\n\nبناءً على ما رسمته، يبدو أنك تسأل عن...', 'ai'), 500);
+    }
+
+    // === AUDIO ===
+    let audioPlaying = false;
+    function toggleAudio() {
+      audioPlaying = !audioPlaying;
+      const btn = document.getElementById('audioBtn');
+      btn.classList.toggle('active', audioPlaying);
+      btn.querySelector('.material-icons-round').textContent = audioPlaying ? 'pause' : 'volume_up';
+      btn.querySelector('span:last-child').textContent = audioPlaying ? 'إيقاف' : 'صوت';
+      if (audioPlaying && 'speechSynthesis' in window) {
+        const u = new SpeechSynthesisUtterance('النهاية هي مفهوم أساسي في التحليل الرياضي');
+        u.lang = 'ar'; u.rate = 0.9;
+        speechSynthesis.speak(u);
+        u.onend = () => { audioPlaying = false; btn.classList.remove('active'); btn.querySelector('.material-icons-round').textContent = 'volume_up'; btn.querySelector('span:last-child').textContent = 'صوت'; };
+      } else { speechSynthesis.cancel(); }
+    }
+
+    // === MODALS ===
+    function openModal(id) { document.getElementById(id).classList.add('active'); if (id === 'drawModal') initCanvas(); }
+    function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+    // === BOOKMARK ===
+    let bookmarked = false;
+    document.getElementById('bookmarkIcon')?.addEventListener('click', function() {
+      bookmarked = !bookmarked;
+      this.textContent = bookmarked ? 'bookmark' : 'bookmark_border';
+      this.style.color = bookmarked ? '#FF8F00' : '';
+    });
+
+    // === START ===
+    init();
+    setTimeout(() => { history = ['home']; showScreen('home'); }, 2500);
+  </script>
+</body>
+</html>
